@@ -2,12 +2,8 @@ package com.griffenders.marmotte;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -15,6 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 
 import java.util.HashMap;
 import java.util.List;
@@ -24,9 +21,6 @@ import java.util.UUID;
 /** Keeps the chunks around the place where each player logged out running until they come back. */
 final class LogoutZones extends SavedData {
     private static final long HOUR = 3_600_000;
-    // our data needs no conversion between versions, but vanilla refuses to do without a type
-    private static final Factory<LogoutZones> FACTORY = new Factory<>(LogoutZones::new, LogoutZones::load, DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES);
-
     private record Zone(ResourceKey<Level> dimension, int x, int z, int radius, long since) {
         static final Codec<Zone> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 ResourceKey.codec(Registries.DIMENSION).fieldOf("dimension").forGetter(Zone::dimension),
@@ -35,7 +29,6 @@ final class LogoutZones extends SavedData {
                 Codec.INT.fieldOf("radius").forGetter(Zone::radius),
                 Codec.LONG.fieldOf("since").forGetter(Zone::since)
         ).apply(instance, Zone::new));
-        static final Codec<Map<UUID, Zone>> MAP_CODEC = Codec.unboundedMap(UUIDUtil.STRING_CODEC, CODEC);
 
         Zone resized(int newRadius) {
             return new Zone(dimension, x, z, newRadius, since);
@@ -47,10 +40,22 @@ final class LogoutZones extends SavedData {
         }
     }
 
+    private static final Codec<LogoutZones> CODEC = Codec.unboundedMap(UUIDUtil.STRING_CODEC, Zone.CODEC)
+            .fieldOf("zones").codec().xmap(LogoutZones::new, data -> data.zones);
+    // our data needs no conversion between versions, but vanilla refuses to do without a type
+    private static final SavedDataType<LogoutZones> TYPE =
+            new SavedDataType<>("marmotte_logout", LogoutZones::new, CODEC, DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES);
+
     private final Map<UUID, Zone> zones = new HashMap<>();
 
+    private LogoutZones() {}
+
+    private LogoutZones(Map<UUID, Zone> saved) {
+        zones.putAll(saved);
+    }
+
     static LogoutZones of(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, "marmotte_logout");
+        return server.overworld().getDataStorage().computeIfAbsent(TYPE);
     }
 
     void playerLeft(ServerPlayer player) {
@@ -60,12 +65,12 @@ final class LogoutZones extends SavedData {
         var chunk = player.chunkPosition();
         var zone = new Zone(player.level().dimension(), chunk.x, chunk.z, MarmotteConfig.LOGOUT_RADIUS.get(), System.currentTimeMillis());
         zones.put(player.getUUID(), zone);
-        force(player.server, player.getUUID(), zone, true);
+        force(player.level().getServer(), player.getUUID(), zone, true);
         setDirty();
     }
 
     void playerJoined(ServerPlayer player) {
-        remove(player.server, player.getUUID());
+        remove(player.level().getServer(), player.getUUID());
     }
 
     void restore(MinecraftServer server) {
@@ -111,18 +116,5 @@ final class LogoutZones extends SavedData {
                 Marmotte.loader.force(level, Loader.Reason.LOGOUT, player, x, z, add);
             }
         }
-    }
-
-    private static LogoutZones load(CompoundTag tag, HolderLookup.Provider registries) {
-        var data = new LogoutZones();
-        Zone.MAP_CODEC.parse(NbtOps.INSTANCE, tag.get("zones")).result().ifPresent(data.zones::putAll);
-        return data;
-    }
-
-    @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
-        Tag saved = Zone.MAP_CODEC.encodeStart(NbtOps.INSTANCE, zones).getOrThrow();
-        tag.put("zones", saved);
-        return tag;
     }
 }

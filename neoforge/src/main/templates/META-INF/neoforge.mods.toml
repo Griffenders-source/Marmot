@@ -24,7 +24,7 @@ Puts an empty server to sleep and hands unused memory back to the system.
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"
-    versionRange="[21.1.200,)"
+    versionRange="[21.11.0,)"
     ordering="NONE"
     side="SERVER"
 

@@ -2,7 +2,7 @@ package com.griffenders.marmotte;
 
 import com.griffenders.marmotte.MarmotteConfig.DistanceMode;
 import com.mojang.logging.LogUtils;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.server.dedicated.DedicatedServer;
 import org.slf4j.Logger;
 
@@ -105,7 +105,7 @@ final class Distances {
 
     private static Step fromProperties(DedicatedServer server) {
         var properties = server.getProperties();
-        return new Step(0, properties.viewDistance, properties.simulationDistance);
+        return new Step(0, properties.viewDistance.get(), properties.simulationDistance.get());
     }
 
     private static void apply(DedicatedServer server, Step step) {

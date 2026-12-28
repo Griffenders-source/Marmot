@@ -16,7 +16,7 @@ public final class MarmotteCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("marmotte")
-                .requires(source -> source.hasPermission(3))
+                .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                 .executes(context -> status(context.getSource()))
                 .then(Commands.literal("sleep").executes(context -> sleep(context.getSource())))
                 .then(Commands.literal("awake")
@@ -72,7 +72,7 @@ public final class MarmotteCommand {
             say(source, "No chunk is kept running");
         }
         for (var area : areas.subList(0, Math.min(areas.size(), LISTED))) {
-            say(source, area.dimension().location() + ": " + area.chunks() + " chunks, blocks "
+            say(source, area.dimension().identifier() + ": " + area.chunks() + " chunks, blocks "
                     + area.first().getMinBlockX() + " " + area.first().getMinBlockZ() + " to "
                     + area.last().getMaxBlockX() + " " + area.last().getMaxBlockZ());
         }

@@ -41,6 +41,8 @@ When everything is frozen, the memory is moved to swap (Linux) or the page file 
 
 Only tested with G1, the default garbage collector.
 
+Minecraft pauses empty servers by itself since 1.21.2, chunk loaders included. Marmotte replaces that pause while `sleep.enabled` is on.
+
 ## Commands
 
 Op level 3.
@@ -81,7 +83,6 @@ Op level 3.
 - `/forceload` keeps machines running but not crops, `/marmotte keep` does both.
 - Each full freeze writes a few GB to the disk. Raise `delay_seconds` or disable `deep_sleep` if your server empties very often.
 - Works with BlueMap and SimpleBackups. If Dynamic Performance is installed, it handles the distances instead of Marmotte.
-- On Fabric 1.20.1 and 1.21.1, if a chunk loader from another mod is not detected, use `/marmotte keep` and please report it.
 - Not tested on macOS.
 
 ## Building

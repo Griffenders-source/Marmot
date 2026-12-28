@@ -1,6 +1,7 @@
 package com.griffenders.marmotte.mixin;
 
 import com.griffenders.marmotte.Marmotte;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.network.protocol.status.ServerStatus;
 import net.minecraft.server.MinecraftServer;
@@ -37,6 +38,12 @@ abstract class MinecraftServerMixin {
             server.handleConsoleInputs();
             ci.cancel();
         }
+    }
+
+    @ModifyExpressionValue(method = "tickServer", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/server/MinecraftServer;pauseWhenEmptySeconds()I"))
+    private int marmotte$replacePause(int seconds) {
+        return Marmotte.SLUMBER.vanillaPause(seconds);
     }
 
     @ModifyReturnValue(method = "getStatus", at = @At("RETURN"))

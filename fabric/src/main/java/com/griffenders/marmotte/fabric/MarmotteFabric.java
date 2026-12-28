@@ -45,7 +45,7 @@ public class MarmotteFabric implements DedicatedServerModInitializer, Loader {
 
     @Override
     public boolean hasForcedChunks(ServerLevel level) {
-        return RunningChunks.anyLoader(level);
+        return level.getChunkSource().hasActiveTickets();
     }
 
     @Override

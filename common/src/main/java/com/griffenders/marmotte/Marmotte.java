@@ -38,10 +38,10 @@ public final class Marmotte {
     }
 
     public static void joined(ServerPlayer player) {
-        LogoutZones.of(player.server).playerJoined(player);
+        LogoutZones.of(player.level().getServer()).playerJoined(player);
     }
 
     public static void left(ServerPlayer player) {
-        LogoutZones.of(player.server).playerLeft(player);
+        LogoutZones.of(player.level().getServer()).playerLeft(player);
     }
 }

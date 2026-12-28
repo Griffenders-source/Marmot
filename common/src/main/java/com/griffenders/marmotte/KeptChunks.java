@@ -4,10 +4,7 @@ import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -15,6 +12,7 @@ import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -26,17 +24,24 @@ import java.util.stream.LongStream;
 /** Chunks an operator chose to keep running with /marmotte keep. */
 final class KeptChunks extends SavedData {
     private static final UUID OWNER = new UUID(0, 0);
+    private static final Codec<KeptChunks> CODEC = Codec.unboundedMap(ResourceKey.codec(Registries.DIMENSION), Codec.LONG_STREAM)
+            .fieldOf("chunks").codec().xmap(KeptChunks::new, KeptChunks::streams);
     // our data needs no conversion between versions, but vanilla refuses to do without a type
-    private static final Factory<KeptChunks> FACTORY = new Factory<>(KeptChunks::new, KeptChunks::load, DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES);
-    private static final Codec<Map<ResourceKey<Level>, LongStream>> CODEC =
-            Codec.unboundedMap(ResourceKey.codec(Registries.DIMENSION), Codec.LONG_STREAM);
+    private static final SavedDataType<KeptChunks> TYPE =
+            new SavedDataType<>("marmotte_kept", KeptChunks::new, CODEC, DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES);
 
     record Area(ResourceKey<Level> dimension, ChunkPos first, ChunkPos last, int chunks) {}
 
     private final Map<ResourceKey<Level>, LongSet> chunks = new HashMap<>();
 
+    private KeptChunks() {}
+
+    private KeptChunks(Map<ResourceKey<Level>, LongStream> saved) {
+        saved.forEach((dimension, kept) -> chunks.put(dimension, new LongOpenHashSet(kept.toArray())));
+    }
+
     static KeptChunks of(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, "marmotte_kept");
+        return server.overworld().getDataStorage().computeIfAbsent(TYPE);
     }
 
     /** Returns how many chunks actually changed. */
@@ -106,18 +111,9 @@ final class KeptChunks extends SavedData {
         }
     }
 
-    private static KeptChunks load(CompoundTag tag, HolderLookup.Provider registries) {
-        var data = new KeptChunks();
-        CODEC.parse(NbtOps.INSTANCE, tag.get("chunks")).result().ifPresent(saved ->
-                saved.forEach((dimension, kept) -> data.chunks.put(dimension, new LongOpenHashSet(kept.toArray()))));
-        return data;
-    }
-
-    @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+    private Map<ResourceKey<Level>, LongStream> streams() {
         var streams = new HashMap<ResourceKey<Level>, LongStream>();
         chunks.forEach((dimension, kept) -> streams.put(dimension, kept.longStream()));
-        tag.put("chunks", CODEC.encodeStart(NbtOps.INSTANCE, streams).getOrThrow());
-        return tag;
+        return streams;
     }
 }

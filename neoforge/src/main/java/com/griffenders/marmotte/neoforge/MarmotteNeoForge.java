@@ -5,7 +5,7 @@ import com.griffenders.marmotte.Marmotte;
 import com.griffenders.marmotte.MarmotteCommand;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.status.ServerStatus;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.api.distmarker.Dist;
@@ -50,7 +50,7 @@ public class MarmotteNeoForge implements Loader {
 
     // Tickets are rebuilt from our own data once the server has started, the ones NeoForge saved could be outdated
     private static TicketController controller(String name) {
-        return new TicketController(ResourceLocation.fromNamespaceAndPath(Marmotte.ID, name),
+        return new TicketController(Identifier.fromNamespaceAndPath(Marmotte.ID, name),
                 (level, helper) -> List.copyOf(helper.getEntityTickets().keySet()).forEach(helper::removeAllTickets));
     }
 
@@ -71,7 +71,7 @@ public class MarmotteNeoForge implements Loader {
 
     @Override
     public boolean hasForcedChunks(ServerLevel level) {
-        return ForcedChunkManager.hasForcedChunks(level);
+        return level.getChunkSource().hasActiveTickets() || ForcedChunkManager.hasForcedChunks(level);
     }
 
     @Override

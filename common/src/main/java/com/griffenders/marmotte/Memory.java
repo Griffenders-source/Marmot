@@ -2,7 +2,7 @@ package com.griffenders.marmotte;
 
 import com.mojang.logging.LogUtils;
 import com.sun.management.HotSpotDiagnosticMXBean;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import org.slf4j.Logger;
 
 import javax.management.JMException;

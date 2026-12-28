@@ -6,13 +6,13 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.status.ServerStatus;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.network.PacketListener;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.network.ServerCommonPacketListenerImpl;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import org.slf4j.Logger;
 
 import java.util.Arrays;
@@ -102,6 +102,11 @@ public final class Slumber {
         String firstLine = status.description().getString().lines().findFirst().orElse("");
         var description = Component.literal(firstLine + "\n").append(Component.literal(message).withStyle(ChatFormatting.GRAY));
         return Marmotte.loader.describe(status, description);
+    }
+
+    /** Vanilla pauses an empty server after a minute, chunk loaders included. */
+    public int vanillaPause(int seconds) {
+        return MarmotteConfig.SLEEP.get() ? 0 : seconds;
     }
 
     void sleepNow() {
@@ -200,7 +205,7 @@ public final class Slumber {
         memory.wake();
 
         ServerLevel overworld = server.overworld();
-        if (MarmotteConfig.CLOCK.get() == Clock.CATCH_UP && overworld.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)) {
+        if (MarmotteConfig.CLOCK.get() == Clock.CATCH_UP && overworld.getGameRules().get(GameRules.ADVANCE_TIME)) {
             overworld.setDayTime(overworld.getDayTime() + missedDayTime / 50);
         }
         missedDayTime = 0;
