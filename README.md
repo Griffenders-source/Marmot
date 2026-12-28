@@ -1,110 +1,80 @@
 # Marmotte
 
-A server-side NeoForge mod for Minecraft 1.21.1 that puts a dedicated server to sleep when nobody
-is online: the world stops, the processor rests and the memory goes back to the system. The first
-player who joins wakes it up.
+NeoForge mod for Minecraft 1.21.1. Puts a dedicated server to sleep when nobody is online: the world stops ticking and the RAM goes back to the system. It wakes up when a player joins.
 
-Players install nothing. Marmotte adds no blocks, items or registry entries.
+Only needed on the server.
 
-## What it does
+## How it works
 
-- **Freeze**: five minutes after the last player leaves (configurable), the world is saved and
-  stops ticking. Time, mobs, crops, machines and the other mods wait. The server stays in the
-  server list, and only a player who is allowed in wakes it up, not pings or bots.
-- **Memory**: the heap is shrunk and handed back to the system. In a full freeze, what is left is
-  moved to the swap space (Linux) or the page file (Windows).
-- **Standby**: if chunks are force-loaded by a chunk loader, the dimensions they are in keep
-  running, crops and machines included. The rest of the world sleeps. Set
-  `chunk_loaders = "FREEZE"` to stop everything anyway.
-- **Kept chunks**: `/marmotte keep` keeps an area running without any chunk loader.
-- **Logout areas** (off by default): the chunks around the place where a player logged out keep
-  running until they come back, or for 24 hours.
-- **Distances** (off by default): view and simulation distances that follow the number of players
-  and the memory given to the server.
+Five minutes after the last player leaves, the world is saved and frozen. The server stays in the server list, and pings don't wake it up.
 
-## Measurements
+If chunks are force-loaded by a chunk loader, the dimensions they are in keep running and the rest sleeps. Set `chunk_loaders = "FREEZE"` to stop everything anyway.
 
-One server, 8 GB given to Java, a modpack of about 400 mods with Create and Aeronautics, on
-Linux with Java 25. Nobody online, 25 to 30 seconds of measurement for each state.
+RAM and CPU with nobody online, on a server with about 400 mods (Create, Aeronautics), 8 GB allocated, Linux, Java 25:
 
-| State | Memory in RAM | Processor (one core) |
+| | RAM | CPU (one core) |
 |---|---|---|
-| Awake | about 4.3 GB | 34 % |
-| Standby, 25 chunks with machines | 2.7 GB | 23 % |
-| Standby, 121 chunks with machines | 2.7 GB | 16 % |
-| Full freeze | 84 MB | 4 % |
+| Awake | 4.3 GB | 34% |
+| Asleep, 25 chunks loaded | 2.7 GB | 23% |
+| Asleep, 121 chunks loaded | 2.7 GB | 16% |
+| Asleep, fully frozen | 84 MB | 4% |
 
-The memory of a frozen server is on the disk, not gone: 4.2 GB of swap were used here. It creeps
-back up between two cleanups, usually to a few hundred MB. Joining the sleeping server took about
-four seconds. Your numbers will differ.
+When everything is frozen, the memory is moved to swap (Linux) or the page file (Windows). It used 4.2 GB of swap here. The RAM goes back up a bit over time, then gets cleaned again.
 
-## Requirements
+## Setup
 
-- A dedicated server. The mod does nothing in single player.
-- For the full effect, free swap space at least as large as what the server really uses (about
-  4 GB above). Without it, Marmotte still freezes the world and shrinks the heap: the same server
-  then stays around 4 GB.
-- Startup flags: keep `-Xms` low (1G for example), the heap never shrinks below it, and remove
-  `-XX:+DisableExplicitGC`. `/marmotte check` tells what is in the way.
-- G1 is the only garbage collector tested.
+- Have enough free swap for what your server really uses. Without it the world still freezes, but the RAM stays around 4 GB on the server above.
+- Use a low `-Xms` (`-Xms1G` for example) and remove `-XX:+DisableExplicitGC`.
+- Run `/marmotte check` to see if something is wrong.
 
-Many hosting companies give no swap to their servers and charge for the memory reserved, not the
-memory used. There, expect less processor use but no smaller bill.
-
-Falling asleep writes a few GB to the disk. On a server that goes to sleep dozens of times a day,
-raise `delay_seconds` or set `deep_sleep = false`.
+Only tested with G1, the default garbage collector.
 
 ## Commands
 
-For operators (level 3).
+Op level 3.
 
 | Command | |
 |---|---|
-| `/marmotte` | State, distances, memory |
-| `/marmotte check` | Settings that keep the memory from being released |
-| `/marmotte sleep` | Sleep now, refused while players are online |
-| `/marmotte awake <minutes>` | Stay awake for a while, to pregenerate chunks for example |
-| `/marmotte keep [radius]` | Keep the chunk you stand in running, and those around it |
-| `/marmotte keep area <x z> <x z>` | Keep everything between two points running, 1024 chunks at most |
-| `/marmotte release [radius]`, `release area <x z> <x z>`, `release all` | Undo it |
-| `/marmotte kept` | List the areas kept running |
+| `/marmotte` | State, distances and memory |
+| `/marmotte check` | What prevents the RAM from being released |
+| `/marmotte sleep` | Sleep now |
+| `/marmotte awake <minutes>` | Don't sleep for a while |
+| `/marmotte keep [radius]` | Keep the chunks around you running |
+| `/marmotte keep area <x z> <x z>` | Same between two points, 1024 chunks max |
+| `/marmotte release [radius]` | Stop keeping them, also `release area` and `release all` |
+| `/marmotte kept` | List the kept chunks |
 
-## Configuration
+## Config
 
-`config/marmotte/server.toml`, reloaded as soon as it is saved. Every option is explained in the
-file.
+`config/marmotte/server.toml`, reloaded when you save it. The main options:
 
 | Option | Default | |
 |---|---|---|
 | `sleep.delay_seconds` | `300` | Time without players before sleeping |
 | `sleep.chunk_loaders` | `KEEP_RUNNING` | or `FREEZE` |
-| `sleep.time_of_day` | `STOP` | `CATCH_UP` moves the clock forward on wake-up |
-| `sleep.server_list_message` | `Asleep: joining can take up to 30 seconds` | Empty to hide it |
-| `distances.mode` | `OFF` | `AUTO` or `STEPS` |
-| `distances.auto_minimum_view` | `6` | |
+| `sleep.time_of_day` | `STOP` | `CATCH_UP` skips the time spent asleep |
+| `sleep.server_list_message` | `Asleep: joining can take up to 30 seconds` | Empty to disable |
+| `distances.mode` | `OFF` | `AUTO` (from the allocated RAM) or `STEPS` |
 | `distances.steps` | `1:12:8`, `3:10:6`, `5:8:5` | players:view:simulation |
-| `logout.enabled` | `false` | |
-| `logout.radius` | `5` | Chunks in every direction |
+| `logout.enabled` | `false` | Keep the chunks where a player logged out running |
+| `logout.radius` | `5` | |
 | `logout.keep_hours` | `24` | `0` for no limit |
-| `memory.enabled` | `true` | |
-| `memory.deep_sleep` | `true` | Use the swap space in a full freeze |
+| `memory.deep_sleep` | `true` | Move the memory to swap when frozen |
 
-`AUTO` only ever lowers the distances of `server.properties`. A lower simulation distance can stop
-farms that are far from every player, which is why it is off by default.
+`AUTO` never goes above the distances in `server.properties`. Lowering the simulation distance can stop farms that are far from players.
 
-## Good to know
+## Notes
 
-- Crops and machines never catch up on the time spent frozen.
-- The vanilla `/forceload` keeps machines running but not crops. `/marmotte keep` does both.
-- Other mods' background threads keep working while the world is frozen. BlueMap 5.7 (render and
-  web map) and SimpleBackups 4.0.21 (a backup in progress) were tested.
-- With Dynamic Performance installed, Marmotte leaves the distances to it.
-- Deep sleep works on Linux and Windows. It was never tried on macOS.
+- Crops and machines don't catch up after a freeze.
+- `/forceload` keeps machines running but not crops, `/marmotte keep` does both.
+- Each full freeze writes a few GB to the disk. Raise `delay_seconds` or disable `deep_sleep` if your server empties very often.
+- Works with BlueMap and SimpleBackups. If Dynamic Performance is installed, it handles the distances instead of Marmotte.
+- Not tested on macOS.
 
 ## Building
 
-`./gradlew build`, with Java 21. The jar is in `build/libs`.
+`./gradlew build` with Java 21, the jar is in `build/libs`.
 
 ## License
 
-LGPL-3.0, see `LICENSE` (and `COPYING` for the GPL it builds on).
+LGPL-3.0
