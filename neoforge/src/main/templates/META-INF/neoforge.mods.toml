@@ -1,0 +1,36 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mixins]]
+config="marmotte.mixins.json"
+
+[[mixins]]
+config="marmotte.neoforge.mixins.json"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="Griffenders"
+logoFile="marmotte.png"
+logoBlur=false
+# Server-side only: players can join without the mod
+displayTest="IGNORE_SERVER_VERSION"
+description='''
+Puts an empty server to sleep and hands unused memory back to the system.
+'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1.200,)"
+    ordering="NONE"
+    side="SERVER"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="SERVER"

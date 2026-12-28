@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "com.griffenders.marmotte.fabric.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "server": [
+    "DistanceManagerAccessor",
+    "MinecraftServerMixin",
+    "ServerChunkCacheAccessor",
+    "ServerChunkCacheMixin",
+    "ServerLevelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

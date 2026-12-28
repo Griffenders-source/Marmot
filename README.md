@@ -1,8 +1,18 @@
 # Marmotte
 
-NeoForge mod for Minecraft 1.21.1. Puts a dedicated server to sleep when nobody is online: the world stops ticking and the RAM goes back to the system. It wakes up when a player joins.
+NeoForge and Fabric mod. Puts a dedicated server to sleep when nobody is online: the world stops ticking and the RAM goes back to the system. It wakes up when a player joins.
 
 Only needed on the server.
+
+| Minecraft | NeoForge | Fabric |
+|---|---|---|
+| 1.21.11 | yes | yes |
+| 1.21.1 | yes | yes |
+| 1.20.1 | no | yes |
+
+Each Minecraft version has its own branch, `main` is 1.21.1.
+
+On Fabric, [Fabric API](https://modrinth.com/mod/fabric-api) is required.
 
 ## How it works
 
@@ -10,7 +20,7 @@ Five minutes after the last player leaves, the world is saved and frozen. The se
 
 If chunks are force-loaded by a chunk loader, the dimensions they are in keep running and the rest sleeps. Set `chunk_loaders = "FREEZE"` to stop everything anyway.
 
-RAM and CPU with nobody online, on a server with about 400 mods (Create, Aeronautics), 8 GB allocated, Linux, Java 25:
+RAM and CPU with nobody online, on a NeoForge 1.21.1 server with about 400 mods (Create, Aeronautics), 8 GB allocated, Linux, Java 25:
 
 ![RAM and CPU usage](logo/performance.png)
 
@@ -71,6 +81,7 @@ Op level 3.
 - `/forceload` keeps machines running but not crops, `/marmotte keep` does both.
 - Each full freeze writes a few GB to the disk. Raise `delay_seconds` or disable `deep_sleep` if your server empties very often.
 - Works with BlueMap and SimpleBackups. If Dynamic Performance is installed, it handles the distances instead of Marmotte.
+- On Fabric 1.20.1 and 1.21.1, if a chunk loader from another mod is not detected, use `/marmotte keep` and please report it.
 - Not tested on macOS.
 
 ## Building

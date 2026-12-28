@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "marmotte",
+  "version": "${version}",
+  "name": "Marmotte",
+  "description": "Puts an empty server to sleep and hands unused memory back to the system.",
+  "authors": ["Griffenders"],
+  "contact": {
+    "sources": "https://github.com/Griffenders-source/Marmotte",
+    "issues": "https://github.com/Griffenders-source/Marmotte/issues"
+  },
+  "license": "LGPL-3.0-only",
+  "icon": "marmotte.png",
+  "environment": "server",
+  "entrypoints": {
+    "server": ["com.griffenders.marmotte.fabric.MarmotteFabric"]
+  },
+  "mixins": ["marmotte.mixins.json", "marmotte.fabric.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "${minecraft_version}",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
