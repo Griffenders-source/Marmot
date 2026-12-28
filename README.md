@@ -4,6 +4,8 @@ NeoForge and Fabric mod. Puts a dedicated server to sleep when nobody is online:
 
 Only needed on the server.
 
+Download: [CurseForge](https://www.curseforge.com/minecraft/mc-mods/marmotte)
+
 | Minecraft | NeoForge | Fabric |
 |---|---|---|
 | 1.21.11 | yes | yes |
