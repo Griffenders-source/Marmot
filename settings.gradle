@@ -11,4 +11,4 @@ plugins {
 
 rootProject.name = 'marmotte'
 
-include 'neoforge', 'fabric'
+include 'fabric'

@@ -27,7 +27,11 @@ final class Memory {
     private final String normalMax = option(MAX);
     private final PageOut pageOut = PageOut.forThisSystem();
     private final ExecutorService worker = Executors.newSingleThreadExecutor(
-            Thread.ofPlatform().name("Marmotte memory").daemon().factory());
+            task -> {
+                var thread = new Thread(task, "Marmotte memory");
+                thread.setDaemon(true);
+                return thread;
+            });
 
     private volatile boolean asleep;
     private boolean shrunk;
@@ -90,7 +94,7 @@ final class Memory {
 
     // Each attempt writes to the disk, so a system that never lets go must not be asked every 30 seconds
     private void retryLater(String reason) {
-        retryMinutes = Math.clamp(retryMinutes * 2, FIRST_RETRY, LAST_RETRY);
+        retryMinutes = Math.max(FIRST_RETRY, Math.min(retryMinutes * 2, LAST_RETRY));
         retryAt = Util.getMillis() + retryMinutes * 60_000;
         LOGGER.info("{}, next try in {} min", reason, retryMinutes);
     }

@@ -11,7 +11,7 @@ import net.minecraft.network.PacketListener;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.network.ServerCommonPacketListenerImpl;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.level.GameRules;
 import org.slf4j.Logger;
 
@@ -134,7 +134,7 @@ public final class Slumber {
         synchronized (connections) {
             for (var connection : connections) {
                 PacketListener listener = connection.getPacketListener();
-                if (listener instanceof ServerCommonPacketListenerImpl && connection.isConnected()) {
+                if (listener instanceof ServerGamePacketListenerImpl && connection.isConnected()) {
                     return true;
                 }
             }

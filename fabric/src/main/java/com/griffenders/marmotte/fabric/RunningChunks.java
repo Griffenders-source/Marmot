@@ -24,7 +24,7 @@ public final class RunningChunks {
     private static final TicketType<UUID> KEPT = TicketType.create("marmotte:kept", Comparator.<UUID>naturalOrder());
     private static final TicketType<UUID> LOGOUT = TicketType.create("marmotte:logout", Comparator.<UUID>naturalOrder());
     private static final Set<TicketType<?>> VANILLA = Set.of(TicketType.START, TicketType.DRAGON, TicketType.PLAYER,
-            TicketType.FORCED, TicketType.PORTAL, TicketType.POST_TELEPORT, TicketType.UNKNOWN);
+            TicketType.FORCED, TicketType.LIGHT, TicketType.PORTAL, TicketType.POST_TELEPORT, TicketType.UNKNOWN);
     private static final int ENTITY_TICKING = 2;
     private static final int LOWEST_TICKING_LEVEL = 32;
 
