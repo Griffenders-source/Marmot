@@ -12,6 +12,8 @@ If chunks are force-loaded by a chunk loader, the dimensions they are in keep ru
 
 RAM and CPU with nobody online, on a server with about 400 mods (Create, Aeronautics), 8 GB allocated, Linux, Java 25:
 
+![RAM and CPU usage](logo/performance.png)
+
 | | RAM | CPU (one core) |
 |---|---|---|
 | Awake | 4.3 GB | 34% |
