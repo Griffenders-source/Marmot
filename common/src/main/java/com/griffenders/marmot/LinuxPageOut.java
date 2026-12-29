@@ -57,7 +57,29 @@ final class LinuxPageOut implements PageOut {
 
     @Override
     public boolean hasRoomFor(long megabytes) {
-        return swaps().stream().allMatch(swap -> swap.free > megabytes + 256);
+        long reusable = reusable();
+        return swaps().stream().allMatch(swap -> swap.free + reusable > megabytes + 256);
+    }
+
+    // Pages read back since the last sleep keep their place in the swap, and go back to it without taking more.
+    // The ones still in VmSwap are cached but not mapped, so they are not part of what is about to move
+    private static long reusable() {
+        Path stat = cgroup().resolve("memory.stat");
+        long cached = Files.isReadable(stat)
+                ? ProcessMemory.field(stat, "swapcached ") >> 10 // in bytes, unlike meminfo
+                : ProcessMemory.field(MEMINFO, "SwapCached:");
+        return Math.max(0, cached - ProcessMemory.field(Path.of("/proc/self/status"), "VmSwap:"));
+    }
+
+    private static Path cgroup() {
+        try (var lines = Files.lines(Path.of("/proc/self/cgroup"))) {
+            return CGROUPS.resolve(lines.filter(line -> line.startsWith("0::"))
+                    .map(line -> line.substring(4))
+                    .findFirst()
+                    .orElse(""));
+        } catch (IOException e) {
+            return CGROUPS;
+        }
     }
 
     // Inside a container, meminfo describes the whole machine. The real allowance is in the cgroup or one of its parents
@@ -65,12 +87,7 @@ final class LinuxPageOut implements PageOut {
         List<Swap> swaps = new ArrayList<>();
         swaps.add(new Swap(ProcessMemory.field(MEMINFO, "SwapFree:"), ProcessMemory.field(MEMINFO, "SwapTotal:")));
         try {
-            String group = Files.readString(Path.of("/proc/self/cgroup")).lines()
-                    .filter(line -> line.startsWith("0::"))
-                    .map(line -> line.substring(4))
-                    .findFirst()
-                    .orElse("");
-            for (Path dir = CGROUPS.resolve(group); dir != null && dir.startsWith(CGROUPS); dir = dir.getParent()) {
+            for (Path dir = cgroup(); dir != null && dir.startsWith(CGROUPS); dir = dir.getParent()) {
                 Path max = dir.resolve("memory.swap.max");
                 if (!Files.isReadable(max)) {
                     continue;
