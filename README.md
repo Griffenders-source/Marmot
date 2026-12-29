@@ -1,4 +1,4 @@
-# Marmotte
+# Marmot
 
 NeoForge and Fabric mod. Puts a dedicated server to sleep when nobody is online: the world stops ticking and the RAM goes back to the system. It wakes up when a player joins.
 
@@ -39,7 +39,7 @@ When everything is frozen, the memory is moved to swap (Linux) or the page file 
 
 - Have enough free swap for what your server really uses. Without it the world still freezes, but the RAM stays around 4 GB on the server above.
 - Use a low `-Xms` (`-Xms1G` for example) and remove `-XX:+DisableExplicitGC`.
-- Run `/marmotte check` to see if something is wrong.
+- Run `/marmot check` to see if something is wrong.
 
 Only tested with G1, the default garbage collector.
 
@@ -49,18 +49,18 @@ Op level 3.
 
 | Command | |
 |---|---|
-| `/marmotte` | State, distances and memory |
-| `/marmotte check` | What prevents the RAM from being released |
-| `/marmotte sleep` | Sleep now |
-| `/marmotte awake <minutes>` | Don't sleep for a while |
-| `/marmotte keep [radius]` | Keep the chunks around you running |
-| `/marmotte keep area <x z> <x z>` | Same between two points, 1024 chunks max |
-| `/marmotte release [radius]` | Stop keeping them, also `release area` and `release all` |
-| `/marmotte kept` | List the kept chunks |
+| `/marmot` | State, distances and memory |
+| `/marmot check` | What prevents the RAM from being released |
+| `/marmot sleep` | Sleep now |
+| `/marmot awake <minutes>` | Don't sleep for a while |
+| `/marmot keep [radius]` | Keep the chunks around you running |
+| `/marmot keep area <x z> <x z>` | Same between two points, 1024 chunks max |
+| `/marmot release [radius]` | Stop keeping them, also `release area` and `release all` |
+| `/marmot kept` | List the kept chunks |
 
 ## Config
 
-`config/marmotte/server.toml`, reloaded when you save it. The main options:
+`config/marmot/server.toml`, reloaded when you save it. The main options:
 
 | Option | Default | |
 |---|---|---|
@@ -80,10 +80,10 @@ Op level 3.
 ## Notes
 
 - Crops and machines don't catch up after a freeze.
-- `/forceload` keeps machines running but not crops, `/marmotte keep` does both.
+- `/forceload` keeps machines running but not crops, `/marmot keep` does both.
 - Each full freeze writes a few GB to the disk. Raise `delay_seconds` or disable `deep_sleep` if your server empties very often.
-- Works with BlueMap and SimpleBackups. If Dynamic Performance is installed, it handles the distances instead of Marmotte.
-- On Fabric 1.20.1 and 1.21.1, if a chunk loader from another mod is not detected, use `/marmotte keep` and please report it.
+- Works with BlueMap and SimpleBackups. If Dynamic Performance is installed, it handles the distances instead of Marmot.
+- On Fabric 1.20.1 and 1.21.1, if a chunk loader from another mod is not detected, use `/marmot keep` and please report it.
 - Not tested on macOS.
 
 ## Building
