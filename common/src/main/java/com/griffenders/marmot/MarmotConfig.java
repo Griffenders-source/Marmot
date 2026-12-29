@@ -1,10 +1,10 @@
-package com.griffenders.marmotte;
+package com.griffenders.marmot;
 
-import com.griffenders.marmotte.ConfigFile.Option;
+import com.griffenders.marmot.ConfigFile.Option;
 
 import java.util.List;
 
-final class MarmotteConfig {
+final class MarmotConfig {
     enum ChunkLoaders { KEEP_RUNNING, FREEZE }
 
     enum Clock { STOP, CATCH_UP }

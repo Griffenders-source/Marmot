@@ -1,4 +1,4 @@
-package com.griffenders.marmotte;
+package com.griffenders.marmot;
 
 import com.mojang.logging.LogUtils;
 import com.sun.management.HotSpotDiagnosticMXBean;
@@ -28,7 +28,7 @@ final class Memory {
     private final PageOut pageOut = PageOut.forThisSystem();
     private final ExecutorService worker = Executors.newSingleThreadExecutor(
             task -> {
-                var thread = new Thread(task, "Marmotte memory");
+                var thread = new Thread(task, "Marmot memory");
                 thread.setDaemon(true);
                 return thread;
             });

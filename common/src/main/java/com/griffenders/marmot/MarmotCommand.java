@@ -1,4 +1,4 @@
-package com.griffenders.marmotte;
+package com.griffenders.marmot;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -10,12 +10,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.ChunkPos;
 
-public final class MarmotteCommand {
+public final class MarmotCommand {
     private static final int MAX_CHUNKS = 1024;
     private static final int LISTED = 20;
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("marmotte")
+        dispatcher.register(Commands.literal("marmot")
                 .requires(source -> source.hasPermission(3))
                 .executes(context -> status(context.getSource()))
                 .then(Commands.literal("sleep").executes(context -> sleep(context.getSource())))
@@ -83,7 +83,7 @@ public final class MarmotteCommand {
     }
 
     private static int status(CommandSourceStack source) {
-        Slumber slumber = Marmotte.SLUMBER;
+        Slumber slumber = Marmot.SLUMBER;
         say(source, switch (slumber.stage()) {
             case AWAKE -> "The world is awake";
             case STANDBY -> "Asleep, dimensions with chunk loaders keep running";
@@ -111,19 +111,19 @@ public final class MarmotteCommand {
             source.sendFailure(Component.literal("Players are online"));
             return 0;
         }
-        Marmotte.SLUMBER.sleepNow();
+        Marmot.SLUMBER.sleepNow();
         say(source, "Going to sleep");
         return 1;
     }
 
     private static int awake(CommandSourceStack source, int minutes) {
-        Marmotte.SLUMBER.stayAwake(minutes);
+        Marmot.SLUMBER.stayAwake(minutes);
         say(source, "The world stays awake for " + minutes + " min");
         return 1;
     }
 
     private static int check(CommandSourceStack source) {
-        var problems = Marmotte.SLUMBER.memory().problems();
+        var problems = Marmot.SLUMBER.memory().problems();
         problems.forEach(problem -> say(source, problem));
         if (problems.isEmpty()) {
             say(source, "Nothing prevents the memory from being released");

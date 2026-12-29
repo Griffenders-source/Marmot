@@ -1,6 +1,6 @@
-package com.griffenders.marmotte.mixin;
+package com.griffenders.marmot.mixin;
 
-import com.griffenders.marmotte.Marmotte;
+import com.griffenders.marmot.Marmot;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.network.protocol.status.ServerStatus;
 import net.minecraft.server.MinecraftServer;
@@ -18,7 +18,7 @@ import java.util.function.BooleanSupplier;
 abstract class MinecraftServerMixin {
     // five times slower than usual: a frozen server only has to answer connections and commands
     @Unique
-    private static final long MARMOTTE$EXTRA_WAIT = 200;
+    private static final long MARMOT$EXTRA_WAIT = 200;
 
     @Shadow
     private int tickCount;
@@ -27,11 +27,11 @@ abstract class MinecraftServerMixin {
     private long nextTickTime;
 
     @Inject(method = "tickServer", at = @At("HEAD"), cancellable = true)
-    private void marmotte$sleep(BooleanSupplier hasTimeLeft, CallbackInfo ci) {
+    private void marmot$sleep(BooleanSupplier hasTimeLeft, CallbackInfo ci) {
         var server = (DedicatedServer) (Object) this;
-        if (Marmotte.SLUMBER.tick(server)) {
+        if (Marmot.SLUMBER.tick(server)) {
             tickCount++;
-            nextTickTime += MARMOTTE$EXTRA_WAIT;
+            nextTickTime += MARMOT$EXTRA_WAIT;
             server.getConnection().tick();
             server.handleConsoleInputs();
             ci.cancel();
@@ -39,7 +39,7 @@ abstract class MinecraftServerMixin {
     }
 
     @ModifyReturnValue(method = "getStatus", at = @At("RETURN"))
-    private ServerStatus marmotte$tellAsleep(ServerStatus status) {
-        return Marmotte.SLUMBER.describe(status);
+    private ServerStatus marmot$tellAsleep(ServerStatus status) {
+        return Marmot.SLUMBER.describe(status);
     }
 }

@@ -1,4 +1,4 @@
-package com.griffenders.marmotte.fabric.mixin;
+package com.griffenders.marmot.fabric.mixin;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.server.level.DistanceManager;
@@ -10,5 +10,5 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(DistanceManager.class)
 public interface DistanceManagerAccessor {
     @Accessor("tickets")
-    Long2ObjectOpenHashMap<SortedArraySet<Ticket<?>>> marmotte$tickets();
+    Long2ObjectOpenHashMap<SortedArraySet<Ticket<?>>> marmot$tickets();
 }

@@ -1,6 +1,6 @@
-package com.griffenders.marmotte;
+package com.griffenders.marmot;
 
-import com.griffenders.marmotte.MarmotteConfig.DistanceMode;
+import com.griffenders.marmot.MarmotConfig.DistanceMode;
 import com.mojang.logging.LogUtils;
 import net.minecraft.Util;
 import net.minecraft.server.dedicated.DedicatedServer;
@@ -31,12 +31,12 @@ final class Distances {
     private long nextLook;
 
     private final Memory memory;
-    private final boolean conflict = Marmotte.loader.isLoaded("dynamic_performance");
+    private final boolean conflict = Marmot.loader.isLoaded("dynamic_performance");
 
     Distances(Memory memory) {
         this.memory = memory;
         if (conflict) {
-            LOGGER.warn("Dynamic Performance already changes the distances, Marmotte leaves them alone");
+            LOGGER.warn("Dynamic Performance already changes the distances, Marmot leaves them alone");
         }
     }
 
@@ -55,7 +55,7 @@ final class Distances {
         }
         nextLook = now + 1000;
 
-        DistanceMode mode = conflict ? DistanceMode.OFF : MarmotteConfig.DISTANCES.get();
+        DistanceMode mode = conflict ? DistanceMode.OFF : MarmotConfig.DISTANCES.get();
         if (mode == DistanceMode.OFF || mode == DistanceMode.AUTO && memory.base() == 0) {
             if (current != null) {
                 apply(server, fromProperties(server));
@@ -70,7 +70,7 @@ final class Distances {
             candidate = wanted;
             candidateSince = now;
         }
-        boolean settled = now - candidateSince >= MarmotteConfig.DISTANCES_DELAY.get() * 1000L;
+        boolean settled = now - candidateSince >= MarmotConfig.DISTANCES_DELAY.get() * 1000L;
         if (!wanted.equals(current) && (settled || current == null)) {
             apply(server, wanted);
             current = wanted;
@@ -84,7 +84,7 @@ final class Distances {
         double chunksEach = room / CHUNK_MB / players;
 
         int view = most.view;
-        int least = Math.min(MarmotteConfig.MIN_VIEW.get(), most.view);
+        int least = Math.min(MarmotConfig.MIN_VIEW.get(), most.view);
         while (view > least && (2 * view + 1) * (2 * view + 1) > chunksEach) {
             view--;
         }
@@ -94,7 +94,7 @@ final class Distances {
 
     private static Step stepFor(DedicatedServer server, int players) {
         Step best = fromProperties(server);
-        for (String text : MarmotteConfig.STEPS.get()) {
+        for (String text : MarmotConfig.STEPS.get()) {
             Step step = Step.parse(text);
             if (step.players <= players && step.players > best.players) {
                 best = step;

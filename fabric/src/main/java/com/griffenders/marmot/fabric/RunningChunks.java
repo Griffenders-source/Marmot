@@ -1,8 +1,8 @@
-package com.griffenders.marmotte.fabric;
+package com.griffenders.marmot.fabric;
 
-import com.griffenders.marmotte.Loader.Reason;
-import com.griffenders.marmotte.fabric.mixin.DistanceManagerAccessor;
-import com.griffenders.marmotte.fabric.mixin.ServerChunkCacheAccessor;
+import com.griffenders.marmot.Loader.Reason;
+import com.griffenders.marmot.fabric.mixin.DistanceManagerAccessor;
+import com.griffenders.marmot.fabric.mixin.ServerChunkCacheAccessor;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -21,8 +21,8 @@ import java.util.UUID;
 public final class RunningChunks {
     private record Holder(Reason reason, UUID owner) {}
 
-    private static final TicketType<UUID> KEPT = TicketType.create("marmotte:kept", Comparator.<UUID>naturalOrder());
-    private static final TicketType<UUID> LOGOUT = TicketType.create("marmotte:logout", Comparator.<UUID>naturalOrder());
+    private static final TicketType<UUID> KEPT = TicketType.create("marmot:kept", Comparator.<UUID>naturalOrder());
+    private static final TicketType<UUID> LOGOUT = TicketType.create("marmot:logout", Comparator.<UUID>naturalOrder());
     private static final Set<TicketType<?>> VANILLA = Set.of(TicketType.START, TicketType.DRAGON, TicketType.PLAYER,
             TicketType.FORCED, TicketType.LIGHT, TicketType.PORTAL, TicketType.POST_TELEPORT, TicketType.UNKNOWN);
     private static final int ENTITY_TICKING = 2;
@@ -63,8 +63,8 @@ public final class RunningChunks {
         if (any(level) || !level.getForcedChunks().isEmpty()) {
             return true;
         }
-        var manager = ((ServerChunkCacheAccessor) level.getChunkSource()).marmotte$distanceManager();
-        for (var tickets : ((DistanceManagerAccessor) manager).marmotte$tickets().values()) {
+        var manager = ((ServerChunkCacheAccessor) level.getChunkSource()).marmot$distanceManager();
+        for (var tickets : ((DistanceManagerAccessor) manager).marmot$tickets().values()) {
             for (var ticket : tickets) {
                 if (ticket.getType().timeout() == 0 && ticket.getTicketLevel() <= LOWEST_TICKING_LEVEL
                         && !VANILLA.contains(ticket.getType())) {

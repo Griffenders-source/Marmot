@@ -1,4 +1,4 @@
-package com.griffenders.marmotte;
+package com.griffenders.marmot;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.status.ServerStatus;

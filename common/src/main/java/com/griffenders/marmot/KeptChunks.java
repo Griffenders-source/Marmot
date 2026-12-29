@@ -1,4 +1,4 @@
-package com.griffenders.marmotte;
+package com.griffenders.marmot;
 
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.LongStream;
 
-/** Chunks an operator chose to keep running with /marmotte keep. */
+/** Chunks an operator chose to keep running with /marmot keep. */
 final class KeptChunks extends SavedData {
     private static final UUID OWNER = new UUID(0, 0);
     private static final Codec<Map<ResourceKey<Level>, LongStream>> CODEC =
@@ -32,7 +32,7 @@ final class KeptChunks extends SavedData {
     private final Map<ResourceKey<Level>, LongSet> chunks = new HashMap<>();
 
     static KeptChunks of(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(KeptChunks::load, KeptChunks::new, "marmotte_kept");
+        return server.overworld().getDataStorage().computeIfAbsent(KeptChunks::load, KeptChunks::new, "marmot_kept");
     }
 
     /** Returns how many chunks actually changed. */
@@ -41,7 +41,7 @@ final class KeptChunks extends SavedData {
         int changed = 0;
         for (ChunkPos pos : (Iterable<ChunkPos>) ChunkPos.rangeClosed(from, to)::iterator) {
             if (keep ? kept.add(pos.toLong()) : kept.remove(pos.toLong())) {
-                Marmotte.loader.force(level, Loader.Reason.KEPT, OWNER, pos.x, pos.z, keep);
+                Marmot.loader.force(level, Loader.Reason.KEPT, OWNER, pos.x, pos.z, keep);
                 changed++;
             }
         }
@@ -98,7 +98,7 @@ final class KeptChunks extends SavedData {
     private static void force(MinecraftServer server, ResourceKey<Level> dimension, LongSet kept, boolean add) {
         ServerLevel level = server.getLevel(dimension);
         if (level != null) {
-            kept.forEach(chunk -> Marmotte.loader.force(level, Loader.Reason.KEPT, OWNER, ChunkPos.getX(chunk), ChunkPos.getZ(chunk), add));
+            kept.forEach(chunk -> Marmot.loader.force(level, Loader.Reason.KEPT, OWNER, ChunkPos.getX(chunk), ChunkPos.getZ(chunk), add));
         }
     }
 

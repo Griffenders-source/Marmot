@@ -1,6 +1,6 @@
-package com.griffenders.marmotte.fabric.mixin;
+package com.griffenders.marmot.fabric.mixin;
 
-import com.griffenders.marmotte.fabric.RunningChunks;
+import com.griffenders.marmot.fabric.RunningChunks;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.server.level.ChunkMap;
@@ -20,13 +20,13 @@ abstract class ServerChunkCacheMixin {
 
     @WrapOperation(method = "tickChunks", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/server/level/ServerLevel;isNaturalSpawningAllowed(Lnet/minecraft/world/level/ChunkPos;)Z"))
-    private boolean marmotte$tickKeptChunk(ServerLevel level, ChunkPos pos, Operation<Boolean> original) {
+    private boolean marmot$tickKeptChunk(ServerLevel level, ChunkPos pos, Operation<Boolean> original) {
         return original.call(level, pos) || RunningChunks.contains(level, pos);
     }
 
     @WrapOperation(method = "tickChunks", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/server/level/ChunkMap;anyPlayerCloseEnoughForSpawning(Lnet/minecraft/world/level/ChunkPos;)Z"))
-    private boolean marmotte$tickWithoutPlayers(ChunkMap chunkMap, ChunkPos pos, Operation<Boolean> original) {
+    private boolean marmot$tickWithoutPlayers(ChunkMap chunkMap, ChunkPos pos, Operation<Boolean> original) {
         return original.call(chunkMap, pos) || RunningChunks.contains(level, pos);
     }
 }

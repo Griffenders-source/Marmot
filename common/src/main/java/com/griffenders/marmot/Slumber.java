@@ -1,7 +1,7 @@
-package com.griffenders.marmotte;
+package com.griffenders.marmot;
 
-import com.griffenders.marmotte.MarmotteConfig.ChunkLoaders;
-import com.griffenders.marmotte.MarmotteConfig.Clock;
+import com.griffenders.marmot.MarmotConfig.ChunkLoaders;
+import com.griffenders.marmot.MarmotConfig.Clock;
 import com.mojang.logging.LogUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -47,14 +47,14 @@ public final class Slumber {
         long now = Util.getMillis();
         if (now >= nextConfigCheck) {
             nextConfigCheck = now + 2000;
-            MarmotteConfig.FILE.refresh();
+            MarmotConfig.FILE.refresh();
         }
         if (emptySince < 0 || someoneIsHere(server)) {
             emptySince = now;
         }
-        boolean shouldSleep = MarmotteConfig.SLEEP.get()
+        boolean shouldSleep = MarmotConfig.SLEEP.get()
                 && now >= keepAwakeUntil
-                && now - emptySince >= MarmotteConfig.DELAY.get() * 1000L;
+                && now - emptySince >= MarmotConfig.DELAY.get() * 1000L;
 
         if (!shouldSleep) {
             if (stage != Stage.AWAKE) {
@@ -95,18 +95,18 @@ public final class Slumber {
 
     /** Adds the message for sleeping servers under the first line shown in the server list. */
     public ServerStatus describe(ServerStatus status) {
-        String message = MarmotteConfig.ASLEEP_MESSAGE.get();
+        String message = MarmotConfig.ASLEEP_MESSAGE.get();
         if (status == null || stage == Stage.AWAKE || message.isBlank()) {
             return status;
         }
         String firstLine = status.description().getString().lines().findFirst().orElse("");
         var description = Component.literal(firstLine + "\n").append(Component.literal(message).withStyle(ChatFormatting.GRAY));
-        return Marmotte.loader.describe(status, description);
+        return Marmot.loader.describe(status, description);
     }
 
     void sleepNow() {
         keepAwakeUntil = 0;
-        emptySince = Util.getMillis() - MarmotteConfig.DELAY.get() * 1000L;
+        emptySince = Util.getMillis() - MarmotConfig.DELAY.get() * 1000L;
     }
 
     void stayAwake(int minutes) {
@@ -144,10 +144,10 @@ public final class Slumber {
 
     private void settle(MinecraftServer server, long now) {
         Set<ServerLevel> forced = new HashSet<>();
-        boolean keepRunning = MarmotteConfig.CHUNK_LOADERS.get() == ChunkLoaders.KEEP_RUNNING;
+        boolean keepRunning = MarmotConfig.CHUNK_LOADERS.get() == ChunkLoaders.KEEP_RUNNING;
         if (keepRunning) {
             for (ServerLevel level : server.getAllLevels()) {
-                if (Marmotte.loader.hasForcedChunks(level)) {
+                if (Marmot.loader.hasForcedChunks(level)) {
                     forced.add(level);
                 }
             }
@@ -176,16 +176,16 @@ public final class Slumber {
 
     private void memoryPass(long now) {
         nextMemoryPass = Long.MAX_VALUE;
-        if (!MarmotteConfig.RELEASE_MEMORY.get()) {
+        if (!MarmotConfig.RELEASE_MEMORY.get()) {
             return;
         }
         if (stage == Stage.STANDBY) {
             memory.shrink();
-            if (MarmotteConfig.REPEAT.get() > 0) {
-                nextMemoryPass = now + MarmotteConfig.REPEAT.get() * MINUTE;
+            if (MarmotConfig.REPEAT.get() > 0) {
+                nextMemoryPass = now + MarmotConfig.REPEAT.get() * MINUTE;
             }
-        } else if (MarmotteConfig.DEEP_SLEEP.get()) {
-            memory.sleep(MarmotteConfig.DEEP_SLEEP_LIMIT.get());
+        } else if (MarmotConfig.DEEP_SLEEP.get()) {
+            memory.sleep(MarmotConfig.DEEP_SLEEP_LIMIT.get());
             nextMemoryPass = now + MEMORY_CHECK;
         } else {
             memory.shrink();
@@ -200,7 +200,7 @@ public final class Slumber {
         memory.wake();
 
         ServerLevel overworld = server.overworld();
-        if (MarmotteConfig.CLOCK.get() == Clock.CATCH_UP && overworld.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)) {
+        if (MarmotConfig.CLOCK.get() == Clock.CATCH_UP && overworld.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)) {
             overworld.setDayTime(overworld.getDayTime() + missedDayTime / 50);
         }
         missedDayTime = 0;
