@@ -1,8 +1,8 @@
-package com.griffenders.marmotte.fabric;
+package com.griffenders.marmot.fabric;
 
-import com.griffenders.marmotte.Loader;
-import com.griffenders.marmotte.Marmotte;
-import com.griffenders.marmotte.MarmotteCommand;
+import com.griffenders.marmot.Loader;
+import com.griffenders.marmot.Marmot;
+import com.griffenders.marmot.MarmotCommand;
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -16,16 +16,16 @@ import net.minecraft.server.level.ServerLevel;
 import java.nio.file.Path;
 import java.util.UUID;
 
-public class MarmotteFabric implements DedicatedServerModInitializer, Loader {
+public class MarmotFabric implements DedicatedServerModInitializer, Loader {
     @Override
     public void onInitializeServer() {
-        Marmotte.start(this);
-        CommandRegistrationCallback.EVENT.register((dispatcher, registries, side) -> MarmotteCommand.register(dispatcher));
-        ServerLifecycleEvents.SERVER_STARTED.register(Marmotte::started);
-        ServerLifecycleEvents.SERVER_STOPPING.register(Marmotte::stopping);
-        ServerTickEvents.END_SERVER_TICK.register(Marmotte::tick);
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Marmotte.joined(handler.player));
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> Marmotte.left(handler.player));
+        Marmot.start(this);
+        CommandRegistrationCallback.EVENT.register((dispatcher, registries, side) -> MarmotCommand.register(dispatcher));
+        ServerLifecycleEvents.SERVER_STARTED.register(Marmot::started);
+        ServerLifecycleEvents.SERVER_STOPPING.register(Marmot::stopping);
+        ServerTickEvents.END_SERVER_TICK.register(Marmot::tick);
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Marmot.joined(handler.player));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> Marmot.left(handler.player));
     }
 
     @Override

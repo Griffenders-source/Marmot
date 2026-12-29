@@ -1,4 +1,4 @@
-package com.griffenders.marmotte;
+package com.griffenders.marmot;
 
 import com.mojang.logging.LogUtils;
 import org.slf4j.Logger;

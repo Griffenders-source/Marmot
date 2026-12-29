@@ -1,6 +1,6 @@
 {
   "required": true,
-  "package": "com.griffenders.marmotte.fabric.mixin",
+  "package": "com.griffenders.marmot.fabric.mixin",
   "compatibilityLevel": "JAVA_21",
   "server": [
     "MinecraftServerMixin"

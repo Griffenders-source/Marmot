@@ -1,4 +1,4 @@
-package com.griffenders.marmotte;
+package com.griffenders.marmot;
 
 import com.sun.jna.Platform;
 

@@ -1,21 +1,21 @@
-package com.griffenders.marmotte;
+package com.griffenders.marmot;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.level.ServerPlayer;
 
-public final class Marmotte {
-    public static final String ID = "marmotte";
+public final class Marmot {
+    public static final String ID = "marmot";
     public static final Slumber SLUMBER = new Slumber();
 
     static Loader loader;
     private static Distances distances;
 
-    private Marmotte() {}
+    private Marmot() {}
 
     public static void start(Loader current) {
         loader = current;
-        MarmotteConfig.FILE.open(loader.configFolder().resolve(ID).resolve("server.toml"));
+        MarmotConfig.FILE.open(loader.configFolder().resolve(ID).resolve("server.toml"));
         distances = new Distances(SLUMBER.memory());
     }
 

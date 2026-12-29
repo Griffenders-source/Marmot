@@ -1,6 +1,6 @@
 {
   "required": true,
-  "package": "com.griffenders.marmotte.neoforge.mixin",
+  "package": "com.griffenders.marmot.mixin",
   "compatibilityLevel": "JAVA_21",
   "server": [
     "MinecraftServerMixin"

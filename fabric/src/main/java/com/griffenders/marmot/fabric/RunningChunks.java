@@ -1,6 +1,6 @@
-package com.griffenders.marmotte.fabric;
+package com.griffenders.marmot.fabric;
 
-import com.griffenders.marmotte.Loader.Reason;
+import com.griffenders.marmot.Loader.Reason;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;

@@ -1,4 +1,4 @@
-package com.griffenders.marmotte;
+package com.griffenders.marmot;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -35,7 +35,7 @@ final class LogoutZones extends SavedData {
         }
 
         boolean expired() {
-            int hours = MarmotteConfig.LOGOUT_HOURS.get();
+            int hours = MarmotConfig.LOGOUT_HOURS.get();
             return hours > 0 && System.currentTimeMillis() - since > hours * HOUR;
         }
     }
@@ -44,7 +44,7 @@ final class LogoutZones extends SavedData {
             .fieldOf("zones").codec().xmap(LogoutZones::new, data -> data.zones);
     // our data needs no conversion between versions, but vanilla refuses to do without a type
     private static final SavedDataType<LogoutZones> TYPE =
-            new SavedDataType<>("marmotte_logout", LogoutZones::new, CODEC, DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES);
+            new SavedDataType<>("marmot_logout", LogoutZones::new, CODEC, DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES);
 
     private final Map<UUID, Zone> zones = new HashMap<>();
 
@@ -59,11 +59,11 @@ final class LogoutZones extends SavedData {
     }
 
     void playerLeft(ServerPlayer player) {
-        if (!MarmotteConfig.LOGOUT.get()) {
+        if (!MarmotConfig.LOGOUT.get()) {
             return;
         }
         var chunk = player.chunkPosition();
-        var zone = new Zone(player.level().dimension(), chunk.x, chunk.z, MarmotteConfig.LOGOUT_RADIUS.get(), System.currentTimeMillis());
+        var zone = new Zone(player.level().dimension(), chunk.x, chunk.z, MarmotConfig.LOGOUT_RADIUS.get(), System.currentTimeMillis());
         zones.put(player.getUUID(), zone);
         force(player.level().getServer(), player.getUUID(), zone, true);
         setDirty();
@@ -80,10 +80,10 @@ final class LogoutZones extends SavedData {
 
     /** Applies configuration changes and expiry. */
     void refresh(MinecraftServer server) {
-        int radius = MarmotteConfig.LOGOUT_RADIUS.get();
+        int radius = MarmotConfig.LOGOUT_RADIUS.get();
         for (var entry : List.copyOf(zones.entrySet())) {
             Zone zone = entry.getValue();
-            if (!MarmotteConfig.LOGOUT.get() || zone.expired()) {
+            if (!MarmotConfig.LOGOUT.get() || zone.expired()) {
                 remove(server, entry.getKey());
             } else if (zone.radius != radius) {
                 force(server, entry.getKey(), zone, false);
@@ -113,7 +113,7 @@ final class LogoutZones extends SavedData {
         }
         for (int x = zone.x - zone.radius; x <= zone.x + zone.radius; x++) {
             for (int z = zone.z - zone.radius; z <= zone.z + zone.radius; z++) {
-                Marmotte.loader.force(level, Loader.Reason.LOGOUT, player, x, z, add);
+                Marmot.loader.force(level, Loader.Reason.LOGOUT, player, x, z, add);
             }
         }
     }

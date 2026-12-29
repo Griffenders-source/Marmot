@@ -1,8 +1,8 @@
-package com.griffenders.marmotte.neoforge;
+package com.griffenders.marmot.neoforge;
 
-import com.griffenders.marmotte.Loader;
-import com.griffenders.marmotte.Marmotte;
-import com.griffenders.marmotte.MarmotteCommand;
+import com.griffenders.marmot.Loader;
+import com.griffenders.marmot.Marmot;
+import com.griffenders.marmot.MarmotCommand;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.status.ServerStatus;
 import net.minecraft.resources.Identifier;
@@ -27,30 +27,30 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 
-@Mod(value = Marmotte.ID, dist = Dist.DEDICATED_SERVER)
-public class MarmotteNeoForge implements Loader {
+@Mod(value = Marmot.ID, dist = Dist.DEDICATED_SERVER)
+public class MarmotNeoForge implements Loader {
     private static final TicketController KEPT = controller("kept");
     private static final TicketController LOGOUT = controller("logout");
 
-    public MarmotteNeoForge(IEventBus modBus) {
-        Marmotte.start(this);
+    public MarmotNeoForge(IEventBus modBus) {
+        Marmot.start(this);
         modBus.addListener((RegisterTicketControllersEvent event) -> {
             event.register(KEPT);
             event.register(LOGOUT);
         });
 
         var bus = NeoForge.EVENT_BUS;
-        bus.addListener((RegisterCommandsEvent event) -> MarmotteCommand.register(event.getDispatcher()));
-        bus.addListener((ServerStartedEvent event) -> Marmotte.started(event.getServer()));
-        bus.addListener((ServerStoppingEvent event) -> Marmotte.stopping(event.getServer()));
-        bus.addListener((ServerTickEvent.Post event) -> Marmotte.tick(event.getServer()));
-        bus.addListener((PlayerEvent.PlayerLoggedInEvent event) -> Marmotte.joined((ServerPlayer) event.getEntity()));
-        bus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> Marmotte.left((ServerPlayer) event.getEntity()));
+        bus.addListener((RegisterCommandsEvent event) -> MarmotCommand.register(event.getDispatcher()));
+        bus.addListener((ServerStartedEvent event) -> Marmot.started(event.getServer()));
+        bus.addListener((ServerStoppingEvent event) -> Marmot.stopping(event.getServer()));
+        bus.addListener((ServerTickEvent.Post event) -> Marmot.tick(event.getServer()));
+        bus.addListener((PlayerEvent.PlayerLoggedInEvent event) -> Marmot.joined((ServerPlayer) event.getEntity()));
+        bus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> Marmot.left((ServerPlayer) event.getEntity()));
     }
 
     // Tickets are rebuilt from our own data once the server has started, the ones NeoForge saved could be outdated
     private static TicketController controller(String name) {
-        return new TicketController(Identifier.fromNamespaceAndPath(Marmotte.ID, name),
+        return new TicketController(Identifier.fromNamespaceAndPath(Marmot.ID, name),
                 (level, helper) -> List.copyOf(helper.getEntityTickets().keySet()).forEach(helper::removeAllTickets));
     }
 

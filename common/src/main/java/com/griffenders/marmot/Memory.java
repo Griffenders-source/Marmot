@@ -1,4 +1,4 @@
-package com.griffenders.marmotte;
+package com.griffenders.marmot;
 
 import com.mojang.logging.LogUtils;
 import com.sun.management.HotSpotDiagnosticMXBean;
@@ -27,7 +27,7 @@ final class Memory {
     private final String normalMax = option(MAX);
     private final PageOut pageOut = PageOut.forThisSystem();
     private final ExecutorService worker = Executors.newSingleThreadExecutor(
-            Thread.ofPlatform().name("Marmotte memory").daemon().factory());
+            Thread.ofPlatform().name("Marmot memory").daemon().factory());
 
     private volatile boolean asleep;
     private boolean shrunk;
