@@ -26,6 +26,8 @@ RAM and CPU with nobody online, on a NeoForge 1.21.1 server with about 400 mods 
 
 ![RAM and CPU usage](logo/performance.png)
 
+[Watch the video](https://youtu.be/eHU-ocPMaTI) (51 seconds)
+
 | | RAM | CPU (one core) |
 |---|---|---|
 | Awake | 4.3 GB | 34% |
